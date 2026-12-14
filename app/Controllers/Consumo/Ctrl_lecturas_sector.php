@@ -125,13 +125,13 @@ class Ctrl_lecturas_sector extends BaseController {
     $mes_consumo = $datosBusqueda["mes_consumo"];
 
     $datatable_lecturas_sector = $this->socios
-     ->select("socios.id as id_socio")
-     ->select("mt.id as id_metros")
-     ->select("ifnull(socios.ruta, 'No registrada') as ruta")
-     ->select("socios.rol as rol_socio")
-     ->select("concat(socios.nombres, ' ', socios.ape_pat, ' ', socios.ape_mat) as socio")
-     ->select("m.numero as n_medidor")
-     ->select("case when mt.consumo_anterior is null then
+      ->select("socios.id as id_socio")
+      ->select("mt.id as id_metros")
+      ->select("ifnull(socios.ruta, 'No registrada') as ruta")
+      ->select("socios.rol as rol_socio")
+      ->select("concat(socios.nombres, ' ', socios.ape_pat, ' ', socios.ape_mat) as socio")
+      ->select("m.numero as n_medidor")
+      ->select("case when mt.consumo_anterior is null then
                     (select 
                         max(mt2.consumo_actual)
                     from 
@@ -139,13 +139,14 @@ class Ctrl_lecturas_sector extends BaseController {
                     where 
                         mt2.id_socio = socios.id and mt2.id=(select max(m2.id) from metros m2 where m2.id_socio = socios.id and m2.estado <> 0))
                 else mt.consumo_anterior end as lectura_anterior")
-     ->select("ifnull(mt.consumo_actual, '') as lectura_actual")
-     ->join("arranques a", "a.id_socio = socios.id")
-     ->join("medidores m", "a.id_medidor = m.id")
-     ->join("apr_cargo_fijo cf", "cf.id_apr = socios.id_apr and cf.id_diametro=m.id_diametro and cf.tarifa=a.tarifa")
-     ->join("metros mt", "mt.id_socio = socios.id and date_format(mt.fecha_ingreso, '%m-%Y') = '$mes_consumo'", "left")
-     ->where("a.id_sector", $id_sector)
-     ->findAll();
+      ->select("ifnull(mt.consumo_actual, '') as lectura_actual")
+      ->join("arranques a", "a.id_socio = socios.id")
+      ->join("medidores m", "a.id_medidor = m.id")
+      ->join("apr_cargo_fijo cf", "cf.id_apr = socios.id_apr and cf.id_diametro=m.id_diametro and cf.tarifa=a.tarifa")
+      ->join("metros mt", "mt.id_socio = socios.id and date_format(mt.fecha_ingreso, '%m-%Y') = '$mes_consumo'", "left")
+      ->where("a.id_sector", $id_sector)
+      ->orderBy("CAST(TRIM(socios.rol) AS UNSIGNED)", "ASC")
+      ->findAll();
 
     $salida = ["data" => $datatable_lecturas_sector];
 
